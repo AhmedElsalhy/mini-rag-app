@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from routes import base_route, data
+from routes import base_route, data , nlp
 from motor.motor_asyncio import AsyncIOMotorClient
 from helper.config import get_settings
 from stores.llm.LLMProviderFactory import LLMProviderFactory
@@ -41,3 +41,4 @@ app = FastAPI(lifespan=startup_span)
 
 app.include_router(base_route.base_router)
 app.include_router(data.data_router)
+app.include_router(nlp.nlp_router)
