@@ -1,5 +1,3 @@
-from os import name
-
 from .db_schemes import Project
 from .BaseDataModel import BaseDataModel
 from .enums.DataBaseEnum import DataBaseEnum
