@@ -21,12 +21,11 @@ class NLPController(BaseController):
         collection_name = self.create_collection_name(project_id= project.project_id)
         return self.vectordb_client.delete_collection(collection_name = collection_name)
 
-    def index_into_vector_db(self, project: Project, chunks:List[DataChunk], do_reset: bool = False):
+    def index_into_vector_db(self, project: Project, chunks:List[DataChunk],chunks_ids = List[int], do_reset: bool = False):
         collection_name = self.create_collection_name(project_id= project.project_id)
 
         texts = [ c.chunk_text for c in chunks]
         metadata = [ c.chunk_metadata for c in chunks]
-
         vectors = [
 
             self.embedding_client.embed_text(text = text, document_type = DocumentTypeEnum.DOCUMENT.value)
@@ -44,6 +43,7 @@ class NLPController(BaseController):
             texts = texts,
             metadata = metadata,
             vectors = vectors,
+            record_ids = chunks_ids
         )
 
         return True
