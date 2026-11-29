@@ -88,6 +88,7 @@ class NLPController(BaseController):
         return results
 
     def answer_rag_question(self, project: Project, query: str, limit: int = 10):
+        answer , full_prompt, chat_history = None, None,None
 
         retrieved_documents = self.search_vector_db_collection(
             project=project,
@@ -96,7 +97,7 @@ class NLPController(BaseController):
         )
 
         if not retrieved_documents or len(retrieved_documents) == 0:
-            return None
+            return answer , full_prompt, chat_history
 
         #construct LLM prompt
         system_prompt = self.template_parser.get( "rag" , "system_prompt" )
@@ -111,7 +112,9 @@ class NLPController(BaseController):
         ])
 
 
-        footer_prompt = self.template_parser.get( "rag" , "footer_prompt")
+        footer_prompt = self.template_parser.get( "rag" , "footer_prompt", {
+            "query":query
+        })
 
         chat_history = [
             self.generation_client.construct_prompt(
@@ -120,10 +123,17 @@ class NLPController(BaseController):
             )
         ]
 
-        full_prompt = "\n\n".join([ document_prompt, footer_prompt , ])
+        full_prompt = "\n\n".join([
+            document_prompt,
+            footer_prompt,
+              ])
 
         answer = self.generation_client.generate_text(
             prompt = full_prompt,
             chat_history = chat_history,
         )
+        if not answer:
+            self.logger.error("LLM generation returned an empty answer")
+            return None, full_prompt, chat_history
+
         return answer , full_prompt, chat_history
