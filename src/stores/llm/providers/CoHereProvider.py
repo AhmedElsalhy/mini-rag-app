@@ -5,7 +5,7 @@ import logging
 
 class CoHereProvider(LLMInterface):
     def __init__(self, api_key:str,default_input_max_characters: int = 1000,
-                     default_generation_max_output_tokens: int = 1000,
+                     default_generation_max_output_tokens: int = 2048,
                      temperature: float = 0.1
                      ):
         super().__init__()
@@ -20,6 +20,8 @@ class CoHereProvider(LLMInterface):
         self.embedding_size = None
 
         self.client = cohere.ClientV2(api_key=self.api_key)
+
+        self.enums = CoHereEnums
 
         self.logger = logging.getLogger(__name__)
 
@@ -51,16 +53,29 @@ class CoHereProvider(LLMInterface):
         chat_history.append(
         self.construct_prompt(prompt=prompt, role=CoHereEnums.USER.value)
         )
+
         response = self.client.chat(
             model=self.generation_model_id,
             messages=chat_history,
             max_tokens=max_output_tokens,
             temperature=temperature,
             )
-        if not response or not response.text:
+
+
+        if not response or not response.message:
             self.logger.error("Empty response while generating text with CoHere")
             return None
-        return response.text
+
+        content = response.message.content
+
+        answer = "".join(
+                item.text
+                for item in content
+                if getattr(item, "type", None) == "text"
+                and hasattr(item, "text")
+            ).strip()
+
+        return answer
 
 
     def embed_text(self , text:str , document_type:str = None):
