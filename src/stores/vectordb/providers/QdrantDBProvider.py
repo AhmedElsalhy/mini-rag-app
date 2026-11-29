@@ -1,8 +1,10 @@
 from qdrant_client import models, QdrantClient
 from ..VectorDBInterface import VectorDBInterface
 from ..VectorDBEnums import DistanceMethodEnums
+from models.db_schemes import RetrievedDocument
+
 import logging
-from typing import List
+
 
 class QdrantDBProvider(VectorDBInterface):
 
@@ -28,7 +30,7 @@ class QdrantDBProvider(VectorDBInterface):
     def is_collection_existed(self, collection_name: str) -> bool:
         return self.client.collection_exists(collection_name=collection_name)
 
-    def list_all_collections(self) -> List:
+    def list_all_collections(self) -> list:
         return self.client.get_collections()
 
     def get_collection_info(self, collection_name: str) -> dict:
@@ -134,4 +136,14 @@ class QdrantDBProvider(VectorDBInterface):
             limit=limit,
             with_payload=True
         )
-        return results.points
+
+        if not results or len(results.points) == 0:
+            return None
+
+        return [
+            RetrievedDocument(**{
+                "score": result.score,
+                "text": result.payload["text"]
+            })
+            for result in results.points
+        ]
