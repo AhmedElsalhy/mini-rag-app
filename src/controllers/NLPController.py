@@ -110,7 +110,6 @@ class NLPController(BaseController):
             for idx, doc in enumerate(retrieved_documents)
         ])
 
-        question_prompt = f"## User Question:\n{query}"
 
         footer_prompt = self.template_parser.get( "rag" , "footer_prompt")
 
@@ -121,7 +120,7 @@ class NLPController(BaseController):
             )
         ]
 
-        full_prompt = "\n\n".join([question_prompt, document_prompt, footer_prompt , ])
+        full_prompt = "\n\n".join([ document_prompt, footer_prompt , ])
 
         answer = self.generation_client.generate_text(
             prompt = full_prompt,
