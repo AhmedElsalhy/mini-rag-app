@@ -55,9 +55,6 @@ class CoHereProvider(LLMInterface):
         self.construct_prompt(prompt=prompt, role=CoHereEnums.USER.value)
         )
         try:
-            self.logger.info("Sending request to Cohere")
-            self.logger.info("Model: %s", self.generation_model_id)
-            self.logger.info("Messages count: %s", len(messages))
 
             response = self.client.chat(
                 model=self.generation_model_id,
