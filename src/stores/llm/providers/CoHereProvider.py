@@ -5,7 +5,7 @@ import logging
 
 class CoHereProvider(LLMInterface):
     def __init__(self, api_key:str,default_input_max_characters: int = 1000,
-                     default_generation_max_output_tokens: int = 2048,
+                     default_generation_max_output_tokens: int = 1000,
                      temperature: float = 0.1
                      ):
         super().__init__()
@@ -38,7 +38,7 @@ class CoHereProvider(LLMInterface):
     def construct_prompt(self , prompt: str, role:str):
             return {
                 "role": role,
-                "content": self.process_text(prompt)
+                "content":prompt.strip()
                 }
 
     def generate_text(self , prompt:str ,chat_history: list = None , max_output_tokens:int = None, temperature:float = None):
@@ -47,35 +47,44 @@ class CoHereProvider(LLMInterface):
             self.logger.error("Generation model for CoHere was not set")
             return None
 
-        max_output_tokens = max_output_tokens if max_output_tokens else self.default_generation_max_output_tokens
-        temperature = temperature if temperature else self.default_generation_temperature
+        max_output_tokens = max_output_tokens if max_output_tokens is not None else self.default_generation_max_output_tokens
+        temperature = temperature if temperature is not None else self.default_generation_temperature
+        messages = list(chat_history or [])
 
-        chat_history.append(
+        messages.append(
         self.construct_prompt(prompt=prompt, role=CoHereEnums.USER.value)
         )
+        try:
+            self.logger.info("Sending request to Cohere")
+            self.logger.info("Model: %s", self.generation_model_id)
+            self.logger.info("Messages count: %s", len(messages))
 
-        response = self.client.chat(
-            model=self.generation_model_id,
-            messages=chat_history,
-            max_tokens=max_output_tokens,
-            temperature=temperature,
-            )
+            response = self.client.chat(
+                model=self.generation_model_id,
+                messages=messages,
+                max_tokens=max_output_tokens,
+                temperature=temperature,
+                )
 
+            content = response.message.content
 
-        if not response or not response.message:
-            self.logger.error("Empty response while generating text with CoHere")
-            return None
+            answer = "".join(
+                    item.text
+                    for item in content
+                    if getattr(item, "type", None) == "text"
+                ).strip()
+            self.logger.info("Extracted answer: %r", answer)
+            if not answer:
+                self.logger.warning(
+                    "Cohere returned an empty answer"
+                )
+                return None
 
-        content = response.message.content
+            return answer
 
-        answer = "".join(
-                item.text
-                for item in content
-                if getattr(item, "type", None) == "text"
-                and hasattr(item, "text")
-            ).strip()
-
-        return answer
+        except Exception as e:
+             self.logger.exception(f"CoHere generation failed {e}")
+             return None
 
 
     def embed_text(self , text:str , document_type:str = None):
