@@ -33,8 +33,8 @@ async def startup_span(app:FastAPI):
 
     # Template
     app.template_parser = TemplateParser(
-        language= settings.DEFAULT_LANG,
-        default_language= settings.PRIMARY_LANG,
+        language= settings.PRIMARY_LANG,
+        default_language= settings.DEFAULT_LANG,
         )
 
     yield
