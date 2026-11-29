@@ -10,16 +10,11 @@ class TemplateParser:
         self.set_language(language= language)
 
     def set_language(self, language: str):
-        if not language:
-            self.language = self.default_language
-
-        language_path = os.path.join(self.current_path,"locales",language)
-        if os.path.exists(language_path):
+        language_path = os.path.join(self.current_path, "locales", language) if language else None
+        if language_path and os.path.exists(language_path):
             self.language = language
-
         else:
             self.language = self.default_language
-
 
 
     def get(self, group: str, key: str, vars: dict ={}):
