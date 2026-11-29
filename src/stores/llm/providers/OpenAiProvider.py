@@ -26,8 +26,10 @@ class OpenAiProvider(LLMInterface):
 
         self.client = OpenAI(
             api_key = self.api_key,
-            base_url = self.api_url,
+            base_url = self.api_url if self.api_url and len(self.api_url) else None,
         )
+
+        self.enums = OpenAIEnums
 
         self.logger = logging.getLogger(__name__)
 
@@ -77,6 +79,7 @@ class OpenAiProvider(LLMInterface):
         if not response or not response.choices or len(response.choices) == 0 or not response.choices[0].message:
             self.logger.error("Empty response while generating text with OpenAI")
             return None
+
         return response.choices[0].message.content
 
 
