@@ -1,5 +1,4 @@
 from contextlib import asynccontextmanager
-
 from fastapi import FastAPI
 from routes import base_route, data , nlp
 from motor.motor_asyncio import AsyncIOMotorClient
