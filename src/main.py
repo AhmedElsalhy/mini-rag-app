@@ -1,12 +1,11 @@
 from contextlib import asynccontextmanager
-
 from fastapi import FastAPI
-from routes import base_route, data
+from routes import base_route, data , nlp
 from motor.motor_asyncio import AsyncIOMotorClient
 from helper.config import get_settings
 from stores.llm.LLMProviderFactory import LLMProviderFactory
 from stores.vectordb.VectorDBProviderFactory import VectorDBProviderFactory
-
+from stores.llm.templates.template_parser import TemplateParser
 
 @asynccontextmanager
 async def startup_span(app:FastAPI):
@@ -31,6 +30,12 @@ async def startup_span(app:FastAPI):
     app.vectordb_client = vectordb_provider_factory.create(provider = settings.VECTOR_DB_BACKEND)
     app.vectordb_client.connect()
 
+    # Template
+    app.template_parser = TemplateParser(
+        language= settings.PRIMARY_LANG,
+        default_language= settings.DEFAULT_LANG,
+        )
+
     yield
     # Shutdown
     app.mongo_conn.close()
@@ -41,3 +46,4 @@ app = FastAPI(lifespan=startup_span)
 
 app.include_router(base_route.base_router)
 app.include_router(data.data_router)
+app.include_router(nlp.nlp_router)

@@ -1,8 +1,6 @@
 from typing import Optional
-
 from bson.objectid import ObjectId
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import false
 
 
 class DataChunk(BaseModel):
@@ -17,7 +15,6 @@ class DataChunk(BaseModel):
         arbitrary_types_allowed=True
     )
 
-
     @classmethod
     def get_indexes(cls):
         return [
@@ -29,3 +26,7 @@ class DataChunk(BaseModel):
                 "unique":False,
             }
         ]
+
+class RetrievedDocument(BaseModel):
+    text: str
+    score: float
