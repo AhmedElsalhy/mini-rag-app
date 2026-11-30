@@ -16,7 +16,9 @@ class ProjectModel(BaseDataModel):
         return instance
 
     async def init_collection(self):
+
         all_collections = await self.db_client.list_collection_names()
+
         if DataBaseEnum.COLLECTION_PROJECT_NAME.value not in all_collections:
             self.collection = self.db_client[DataBaseEnum.COLLECTION_PROJECT_NAME.value]
             indexes = Project.get_indexes()
@@ -55,6 +57,7 @@ class ProjectModel(BaseDataModel):
         if total_pages % page_size >0:
             total_pages+=1
 
+        # Pagination: skip the previous pages, then take page_size records.
         cursor = self.collection.find().skip( (page-1) * page_size).limit(page_size)
         projects = []
         async for document in cursor:

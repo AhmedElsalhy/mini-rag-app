@@ -17,7 +17,9 @@ class AssetModel(BaseDataModel):
 
 
     async def init_collection(self):
+
         all_collection = await self.db_client.list_collection_names()
+
         if DataBaseEnum.COLLECTION_ASSET_NAME.value not in all_collection:
             self.collection = self.db_client[DataBaseEnum.COLLECTION_ASSET_NAME.value]
             indexes = Asset.get_indexes()

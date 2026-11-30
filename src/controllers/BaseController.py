@@ -8,8 +8,13 @@ class BaseController:
     def __init__(self):
         self.app_settings = get_settings()
 
+        # So base_dir = the "src" folder.
         self.base_dir = os.path.dirname(os.path.dirname(__file__))
+
+        # files_dir = src/assets/files      (uploaded files live here)
         self.files_dir = os.path.join(self.base_dir,"assets/files")
+
+        # database_dir = src/assets/database  (Qdrant saves its data here)
         self.database_dir = os.path.join(self.base_dir,"assets/database")
 
 
