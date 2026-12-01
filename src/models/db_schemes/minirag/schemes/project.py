@@ -5,7 +5,7 @@ from sqlalchemy import DateTime, func
 from datetime import datetime
 from sqlalchemy.dialects.postgresql import UUID as SQLUUID
 from .minirag_base import SQLAlchemyBase
-from sqlalchemy.orm import Mapped , mapped_column
+from sqlalchemy.orm import Mapped , mapped_column , relationship
 
 class Project(SQLAlchemyBase):
 
@@ -34,3 +34,6 @@ class Project(SQLAlchemyBase):
         onupdate=func.now(),
         nullable=True
           )
+
+    assets = relationship("Asset", back_populates="project")
+    chunks = relationship("DataChunk", back_populates="project")
