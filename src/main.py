@@ -7,9 +7,13 @@ from stores.vectordb.VectorDBProviderFactory import VectorDBProviderFactory
 from stores.llm.templates.template_parser import TemplateParser
 from sqlalchemy.ext.asyncio import create_async_engine , AsyncSession
 from sqlalchemy.orm import sessionmaker
+from utils.metrics import setup_metrics
 
 @asynccontextmanager
 async def startup_span(app:FastAPI):
+
+    setup_metrics(app=app)
+
      # Startup
     settings = get_settings()
     # app.mongo_conn =AsyncIOMotorClient(settings.MONGODB_URL)
