@@ -28,6 +28,13 @@ for this workspace when prompted.
 - Python 3.10 or later
 - Miniconda (recommended for managing an isolated Python environment)
 
+#### Install Dependencies
+
+````bash
+sudo apt update
+sudo apt install libpq-dev gcc python3-dev
+```
+
 #### Install Python using Miniconda
 
 1. Install [Miniconda](https://docs.conda.io/projects/miniconda/en/latest/) for your platform. If you use WSL, install the Linux version inside WSL; a Windows installation is separate.
@@ -37,7 +44,7 @@ for this workspace when prompted.
    ```sh
    conda create --name mini-rag python=3.10 -y
    conda activate mini-rag
-   ```
+````
 
 4. Confirm the Python version:
 
@@ -87,3 +94,25 @@ $ uvicorn main:app --reload --host 0.0.0.0 --port 5000
 ## POSTMAN Collection
 
 Download The POSTMAN Collection from [/assets/mini-rag-app.postman_collection.json](/assets/mini-rag-app.postman_collection.json)
+
+## Run Alembic Migration
+
+### Configuration
+
+```bash
+cp alembic.ini.example alembic.ini
+```
+
+- Update the `alembic.ini` with your database credentials(`sqlalchemy.url`)
+
+### (Optional) Create a new migration
+
+```bash
+alembic revision --autogenerate -m "Add...."
+```
+
+### Upgrade the database
+
+```bash
+alembic upgrade head
+```

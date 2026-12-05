@@ -1,5 +1,5 @@
 import logging
-from typing import Optional
+from typing import Optional, Union
 
 from openai import OpenAI
 from ..LLMInterface import LLMInterface
@@ -83,12 +83,15 @@ class OpenAiProvider(LLMInterface):
         return response.choices[0].message.content
 
 
-    def embed_text(self , text:str , document_type:str = None):
+    def embed_text(self , text: Union[ str, list[str]] , document_type:str = None):
         # document_type is unused here; it exists so all providers share one interface
 
         if not self.embedding_model_id:
             self.logger.error("Embedding model for OpenAI was not set")
             return None
+
+        if isinstance(text , str):
+            text = [text]
 
         response = self.client.embeddings.create(
             model= self.embedding_model_id,
@@ -99,4 +102,4 @@ class OpenAiProvider(LLMInterface):
             self.logger.error("Empty response while generating text with OpenAI")
             return None
 
-        return response.data[0].embedding
+        return [rec.embedding for rec in response.data]
