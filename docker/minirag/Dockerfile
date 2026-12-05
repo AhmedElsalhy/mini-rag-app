@@ -1,4 +1,6 @@
-FROM ghcr.io/astral-sh/uv:0.13.12-python3.12-bookworm-slim
+FROM python:3.12-slim
+
+COPY --from=ghcr.io/astral-sh/uv:0.13.12 /uv /uvx /bin/
 
 WORKDIR /app
 
@@ -13,9 +15,9 @@ RUN apt-get update && apt-get install -y \
     libxs1t1-dev \
     libffi-dev \
     curl \
-    $$ rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/*
 
-COPY stc/requirements.txt .
+COPY src/requirements.txt .
 
 RUN uv pip install -r requirements.txt --system
 
