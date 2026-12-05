@@ -1,4 +1,4 @@
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from .db_schemes import DataChunk
 from .BaseDataModel import BaseDataModel
 
@@ -59,3 +59,11 @@ class ChunkModel(BaseDataModel):
             results = await session.execute(stmt)
             records = results.scalars().all()
         return records
+
+    async def get_total_chunks_count(self, project_id: int):
+        async with self.db_client() as session:
+            count_sql = select(func.count(DataChunk.chunk_id)).where(DataChunk.chunk_project_id == project_id)
+            records_count = await session.execute(count_sql)
+            total_records = records_count.scalar()
+
+        return total_records
