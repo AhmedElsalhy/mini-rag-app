@@ -7,6 +7,8 @@ services:
     container_name: fastapi
     ports:
       - "8000:8000"
+    volumes:
+      - fastapi_data:/app/assets
     env_file:
       - ./env/.env.app
     networks:
@@ -118,15 +120,12 @@ services:
     container_name: node-exporter
     ports:
       - "9100:9100"
-    volumes:
-      - /proc:/host/proc:ro
-      - /sys:/host/sys:ro
-      - /:/rootfs:ro
+    pid: host                       # container sees the host's real processes
     command:
-    - '--path.procfs=/host/proc'
-    - '--path.sysfs=/host/sys'
-    - '--path.rootfs=/rootfs'
-    - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+      - '--path.rootfs=/host'
+      - '--collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run/credentials/.+|var/lib/docker/.+|var/lib/containers/storage/.+|mnt/host/.+|run/desktop/.+|parent-distro/.+)($$|/)'
+    volumes:
+      - /:/host:ro          # mount the whole host once, read-only
     networks:
       - backend
     restart: always
@@ -137,6 +136,7 @@ networks:
     driver: bridge
 
 volumes:
+  fastapi_data:
   pgvector:
   qdrant_data:
   prometheus_data:
