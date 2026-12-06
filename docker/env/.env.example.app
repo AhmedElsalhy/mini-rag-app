@@ -1,0 +1,53 @@
+APP_NAME = "MINI-RAG"
+APP_VERSION = "0.1"
+
+FILE_ALLOWED_TYPES = ["text/plain" , "application/pdf"]
+FILE_MAX_SIZE = 10
+FILE_DEFAULT_CHUNK_SIZE=512000 #512KB
+
+# MONGODB_URL =
+# MONGODB_DATABASE =
+
+POSTGRES_USERNAME="postgres"
+POSTGRES_PASSWORD="PASSWORD"
+POSTGRES_HOST="localhost"
+POSTGRES_PORT=5432
+POSTGRES_MAIN_DATABASE="minirag"
+
+
+# ==================== LLM Config =======================
+
+GENERATION_BACKEND = "OPENAI"
+EMBEDDING_BACKEND = "COHERE"
+
+
+# Generation - OpenAI
+
+GENERATION_MODEL_ID="gpt-4.1-mini"
+OPENAI_API_KEY =""
+OPENAI_API_URL =
+
+
+# Embedding - Cohere
+
+EMBEDDING_MODEL_ID="embed-multilingual-light-v3.0"
+COHERE_API_KEY=""
+EMBEDDING_MODEL_SIZE=384
+
+INPUT_DEFAULT_MAX_CHARACTERS=1024
+GENERATION_DEFAULT_MAX_TOKENS=200
+GENERATION_DEFAULT_TEMPERATURE=0.1
+
+# ==================== Vector DB Config =======================
+
+VECTOR_DB_BACKEND_LITERAL=["QDRANT", "PGVECTOR"]
+VECTOR_DB_BACKEND="PGVECTOR"
+VECTOR_DB_PATH="qdrant_db"
+VECTOR_DB_DISTANCE_METHOD="cosine"
+VECTOR_DB_PGVEC_INDEX_THRESHOLD= 100
+
+
+# ==================== Template Configs =======================
+
+PRIMARY_LANG="en"
+DEFAULT_LANG ="en"
