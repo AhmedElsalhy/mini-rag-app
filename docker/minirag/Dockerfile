@@ -5,15 +5,16 @@ COPY --from=ghcr.io/astral-sh/uv:0.13.12 /uv /uvx /bin/
 WORKDIR /app
 
 # Install additional system dependencies for 1xml and other packages
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     libavif-dev pkg-config \
     libjpeg-dev \
     gcc unzip zip \
     python3-dev \
-    libxm12-dev \
-    libxs1t1-dev \
+    libxml2-dev \
+    libxslt1-dev \
     libffi-dev \
+    libpq-dev \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
