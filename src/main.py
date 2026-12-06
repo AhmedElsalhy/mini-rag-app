@@ -11,9 +11,6 @@ from utils.metrics import setup_metrics
 
 @asynccontextmanager
 async def startup_span(app:FastAPI):
-
-    setup_metrics(app=app)
-
      # Startup
     settings = get_settings()
     # app.mongo_conn =AsyncIOMotorClient(settings.MONGODB_URL)
@@ -55,6 +52,7 @@ async def startup_span(app:FastAPI):
 
 
 app = FastAPI(lifespan=startup_span)
+setup_metrics(app=app)   # must run before the app starts
 
 app.include_router(base_route.base_router)
 app.include_router(data.data_router)
