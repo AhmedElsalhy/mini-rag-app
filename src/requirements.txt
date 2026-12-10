@@ -21,6 +21,13 @@ nltk==3.10.4
 # Monitoring and metrics
 prometheus-client==0.26.0
 starlette-exporter==0.24.0
-
 # Health checks
 fastapi-health==0.4.0
+
+# Task Queue and Background Processing
+celery==5.7.0
+redis==8.2.0
+kombu==5.7.0
+billiard==4.3.2
+vine==5.1.0
+flower==2.2.0
