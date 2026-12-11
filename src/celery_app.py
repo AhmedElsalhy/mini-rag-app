@@ -55,6 +55,8 @@ celery_app = Celery(
     include=[
         "tasks.file_processing",
         "tasks.data_indexing",
+        "tasks.file_process_workflow",
+        "tasks.maintenance"
     ]
 )
 
@@ -85,8 +87,19 @@ celery_app.conf.update(
 
     task_routes={
         "tasks.file_processing.process_project_files": {"queue": "file_processing"},
-        "tasks.data_indexing.index_data_content": {"queue": "data_indexing"}
+        "tasks.data_indexing.index_data_content": {"queue": "data_indexing"},
+        "tasks.file_process_workflow.process_and_push_workflow": {"queue": "file_processing"},
+        "tasks.maintenance.clean_celery_execution_table": {"queue": "default"},
+
     },
+
+    beat_schedule={
+        "cleanup-old-tasks-records":{
+            "task":"tasks.maintenance.clean_celery_execution_table",
+            "schedule": 86400,
+        }
+    },
+    timezone='UTC',
 
     task_default_queue="default",
 )
