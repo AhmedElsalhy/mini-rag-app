@@ -76,25 +76,6 @@ $ cp .env.example .env
 
 Set Your environment variables in the `.env` file like `OPENAI_API_KEY` value.
 
-## Run Docker Compose Services
-
-```bash
-$ cd docker
-$ cp .env.example .end
-```
-
-- update `.env` with your credentials
-
-## Run the FastAPI Server
-
-```bash
-$ uvicorn main:app --reload --host 0.0.0.0 --port 5000
-```
-
-## POSTMAN Collection
-
-Download The POSTMAN Collection from [/assets/mini-rag-app.postman_collection.json](/assets/mini-rag-app.postman_collection.json)
-
 ## Run Alembic Migration
 
 ### Configuration
@@ -116,3 +97,58 @@ alembic revision --autogenerate -m "Add...."
 ```bash
 alembic upgrade head
 ```
+
+## Run Docker Compose Services
+
+```bash
+$ cd docker
+$ cp .env.example .env
+```
+
+- update `.env` with your credentials
+
+```bash
+$ cd docker
+$ sudo docker compose up -d
+```
+
+## Access Services
+
+- **FastAPI**: http://localhost:8000
+- **Flower Dashboard**: http://localhost:5555 (admin/password from env)
+- **Grafana**: http://localhost:3000
+- **Prometheus**: http://localhost:9090
+
+## Run the FastAPI Server
+
+```bash
+$ uvicorn main:app --reload --host 0.0.0.0 --port 5000
+```
+
+# Celery (Development Mode)
+
+For development, you can run Celery services manually instead of using Docker:
+
+To Run the **Celery worker**, you need to run the following command in a separate terminal:
+
+```bash
+$ python -m celery -A celery_app worker --queues=default,file_processing,data_indexing --loglevel=info
+```
+
+To run the **Beat scheduler**, you can run the following command in a separate terminal:
+
+```bash
+$ python -m celery -A celery_app beat --loglevel=info
+```
+
+To Run **Flower Dashboard**, you can run the following command in a separate terminal:
+
+```bash
+$ python -m celery -A celery_app flower --conf=flowerconfig.py
+```
+
+open your browser and go to `http://localhost:5555` to see the dashboard.
+
+## POSTMAN Collection
+
+Download The POSTMAN Collection from [/assets/mini-rag-app.postman_collection.json](/assets/mini-rag-app.postman_collection.json)

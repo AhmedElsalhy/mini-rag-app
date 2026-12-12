@@ -1,6 +1,8 @@
-from fastapi import FastAPI , APIRouter , Depends
+from fastapi import  APIRouter , Depends
 from helper.config import get_settings , Settings
-import os
+import logging
+
+logger = logging.getLogger('uvicorn.error')
 
 base_router = APIRouter(
     prefix="/api/v1",
